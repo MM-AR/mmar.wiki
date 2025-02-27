@@ -348,6 +348,15 @@ await gc.rel_from_object(
 	await gc.graphic_cube(0.006, 0.006, 0.006, 'black')
 );
 ```
+You can also define labels for relations, i.e., rel_graphic_text_from(object), rel_graphic_text_middle(object), and  rel_graphic_text_to(object), taking graphic_text as input objects.
+
+examples:
+```
+await gc.rel_graphic_text_from(await gc.graphic_text(-0.40, 0, 0, 0.1, 'green', 'A', ...not mandatory position parameters.));
+await gc.rel_graphic_text_middle( await gc.graphic_text(0, 0, 0, 0.2, 'black', 'weight')); --> you could also use dynamic values instead of strings.
+```
+In the middle text the position is calculated during runtime. Thus, It does not matter what position you set.
+
 
 example:
 
@@ -362,8 +371,12 @@ async function vizRep(gc) {
     await gc.rel_to_object(
         await gc.graphic_plane(0.1, 0.1, 'grey', map)
     );
-    await gc.rel_graphic_text_from(
-        await gc.graphic_text(-0.40, 0, 0, 0.1, 0.01, 'A')
+    await gc.setVariable('x_rel', -0.1, true); 
+    await gc.setVariable('y_rel', 0.2, true); 
+    await gc.setVariable('z_rel', 0.05, true);
+    await gc.rel_graphic_text_to(
+        await gc.graphic_text(await gc.getVariableValue('x_rel'), await gc.getVariableValue('y_rel'), await gc.getVariableValue('z_rel'), 0.2, 'black', 
+        await gc.getVariableValue('weight'), 'x_rel', 'y_rel', 'z_rel')
     );
 }
 ```
