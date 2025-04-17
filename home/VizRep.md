@@ -19,6 +19,7 @@
     + [Define Ports:](#define-ports)
     + [Define ports for an object:](#define-ports-for-an-object)
     + [Define the icon for the client menu:](#define-the-icon-for-the-client-menu)
+  * [Button:](#button)
   * [Examples:](#examples)
     + [Class](#class)
     + [Relation](#relation)
@@ -458,6 +459,37 @@ let icon = 'your base64 string';
 
 ---
 
+## Button:
+
+This method is used to create a clickable 3D object that can trigger specific actions or expressions when clicked.
+
+```javascript
+async graphic_button(object: THREE.Mesh | THREE.Mesh[], expression?: string) {}
+```
+**Parameters**
+- `object`: a THREE.Mesh or an array of THREE.Mesh objects that represent the button's visual appearance. This is a normal 3D object that is created in the VizRep. The object can be a cube, plane, sphere, or any other 3D object that you want to use as a button.
+- `expression`: an optional string parameter that represents the expression/function to be executed when the button is clicked. If not provided, the button will not have any action associated with it.
+
+
+**Example:**
+```javascript
+async function vizRep(gc) {
+    let map = 'data:image/png;base64,iVBORw0KGgoAAAAN...o/h2o9sun';
+    let icon = map;
+    await gc.graphic_button(
+        await gc.graphic_cube(0.5 + 0.05, 0.25 + 0.05, 0.055, 'red', undefined, 0.2, 0.25, 0),
+        'async function simulation(expression,instance){console.log("I run the simulation function that is stored on the button for the instance "+instance.uuid);}'
+    );
+}
+```
+
+In this example, a button is created using a red cube with specific dimensions. When the button is clicked, it will execute the provided expression, which logs a message to the console along with the UUID of the instance associated with the button.
+
+A button action (simulation function) should be defined in a predefined way. The function should be an async function that takes two parameters: expression and instance. The expression parameter is the expression singleton class that is passed to the function. This means that you can use predefined MM-AR expressions by calling expression.yourexpression(...). 
+The instance parameter is the instance of the object that the button is associated with. Inside the function, you can define any actions or logic you want, including calling other functions or methods of the expression class.
+
+
+
 ## Examples:
 
 ### Class
@@ -556,6 +588,86 @@ async function vizRep(gc) {
 		'y_rel',
 		'z_rel'
 	);
+}
+```
+
+an example with a button:
+```javascript
+async function vizRep(gc) {
+    let incomingArcs = await gc.expression.attrvalByName('Incoming Arcs');
+    let outgoingArcs = await gc.expression.attrvalByName('Outgoing Arcs');
+    let enoughTokens = await gc.expression.attrvalByName('Enough Tokens');
+
+    let color1 = (incomingArcs == 'true' && outgoingArcs == 'true') 
+        ? '#ff2e2e' 
+        : '#0088ff';
+    let color2 = (incomingArcs == 'true' && outgoingArcs == 'true') 
+        ? '#d10000' 
+        : '#004499';
+
+    await gc.graphic_cube(0.5, 1, 0.05, color1);
+    await gc.graphic_cube(0.5 + 0.05, 1 + 0.05, 0.03, color2);
+
+    if (enoughTokens == 'true') {
+        await gc.graphic_cube(
+            0.5, 
+            0.25, 
+            0.06, 
+            '#d10000', 
+            undefined, 
+            0.2, 
+            0.25, 
+            0
+        );
+        await gc.setVariable('fire_x_rel', 0.2, true);
+        await gc.setVariable('fire_y_rel', 0.25, true);
+        await gc.setVariable('fire_z_rel', 0.04, true);
+
+        await gc.graphic_text(
+            await gc.getVariableValue('fire_x_rel'),
+            await gc.getVariableValue('fire_y_rel'),
+            await gc.getVariableValue('fire_z_rel'),
+            0.2,
+            'black',
+            'FIRE',
+            'fire_x_rel',
+            'fire_y_rel',
+            'fire_z_rel'
+        );
+
+        await gc.graphic_button(
+            await gc.graphic_cube(
+                0.5 + 0.05, 
+                0.25 + 0.05, 
+                0.055, 
+                '#a30000', 
+                undefined, 
+                0.2, 
+                0.25, 
+                0
+            ),
+            'async function simulation(expression,instance){console.log("I run the simulation function that is stored on the button for the instance "+instance.uuid);}'
+        );
+    }
+
+    await gc.setVariable('name', await gc.expression.attrvalByName('Name'), false);
+    await gc.setVariable('name_x_rel', 0, true);
+    await gc.setVariable('name_y_rel', -0.8, true);
+    await gc.setVariable('name_z_rel', 0.05, true);
+
+    await gc.graphic_text(
+        await gc.getVariableValue('name_x_rel'),
+        await gc.getVariableValue('name_y_rel'),
+        await gc.getVariableValue('name_z_rel'),
+        0.2,
+        'black',
+        await gc.getVariableValue('name'),
+        'name_x_rel',
+        'name_y_rel',
+        'name_z_rel'
+    );
+
+    let icon = 'data:image/png;base64,iVBORw0KGgoAAAANS...';
 }
 ```
 
