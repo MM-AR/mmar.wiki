@@ -4,6 +4,6 @@ This webpage serves as the primary portal for access to the documentation and re
 * [Authentication](Authentication)
 * [Meta-Metamodel](Meta-Metamodel)
 * [Expressions](Expressions)
-* [InteractionHandler(InteractionHandler)
+* [InteractionHandler](InteractionHandler)
 * [API Hard Patch](API-Hard-Patch)
 * [Manual MMAR Installation](Manual-MMAR-Installation)
