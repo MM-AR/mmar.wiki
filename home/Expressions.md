@@ -34,6 +34,100 @@ Calls the value of the attribute instance in the local client based on the UUID 
 - **Returns:**
   - `Promise<string>`: A promise resolving to the value of the attribute instance.
 
+### `getAttrByInstanceUUID(instanceUUID: string, metaAttributeUUID: string): Promise<AttributeInstance>`
+
+Retrieves the attribute instance in the local client based on the UUID of any type of instance and the meta attribute UUID.
+
+- **Parameters:**
+  - `instanceUUID` (string): The UUID of any type of instance.
+  - `metaAttributeUUID` (string): The UUID of the meta attribute.
+- **Returns:**
+  - `Promise<AttributeInstance>`: A promise resolving to the attribute instance.
+
+### `setAttrvalByInstanceUUID(instanceUUID: string, metaAttributeUUID: string, value: any)`
+
+Updates the value of the attribute instance in the local client based on the UUID of any type of instance and the meta attribute UUID.
+
+- **Parameters:**
+  - `instanceUUID` (string): The UUID of any type of instance.
+  - `metaAttributeUUID` (string): The UUID of the meta attribute.
+  - `value` (any): The new value of the attribute instance.
+- **Returns:**
+  - `void`: No return value.
+
+### `getClassInstancesByMetaUUID(metaClassUUID: string): Promise<ClassInstance[]>`
+
+Retrieves all class (and relation class) instances in the local client based on the UUID of the meta class.
+
+- **Parameters:**
+  - `metaClassUUID` (string): The UUID of the meta class.
+- **Returns:**
+  - `Promise<ClassInstance[]>`: A promise resolving to an array of the class (and relation class) instances. 
+
+### `getSourceByRelInstanceUUID(relInstanceUUID: string): Promise<ClassInstance>`
+
+Retrieves the source (origin) class instance in the local client based on the UUID of the relation class instance. 
+
+- **Parameters:**
+  - `relInstanceUUID` (string): The UUID of the relation class instance.
+- **Returns:**
+  - `Promise<ClassInstance>`: A promise resolving to the source class instance. 
+
+### `getDestinationByRelInstanceUUID(relInstanceUUID: string): Promise<ClassInstance>`
+
+Retrieves the destination (target) class instance in the local client based on the UUID of the relation class instance. 
+
+- **Parameters:**
+  - `relInstanceUUID` (string): The UUID of the relation class instance.
+- **Returns:**
+  - `Promise<ClassInstance>`: A promise resolving to the destination class instance. 
+
+### `getIncomingRelationsByInstanceUUID(instanceUUID: string, metaClassUUID: string | null = null): Promise <RelationclassInstance[]>`
+
+Retrieves all relation class instances in the local client where the given instance is the destination (target) based on its UUID and optionally filters them by a specific relation type (metaClassUUID).
+
+- **Parameters:**
+  - `instanceUUID` (string): The UUID of any type of instance.
+  - `[metaClassUUID=null]` (string|null): Optional UUID of the relation class type to filter by.
+- **Returns:**
+  - `Promise<RelationclassInstance[]>`: A promise resolving to an array of incoming relation class instances. 
+
+### `getOutgoingRelationsByInstanceUUID(instanceUUID: string, metaClassUUID: string | null = null): Promise <RelationclassInstance[]>`
+
+Retrieves all relation class instances in the local client where the given instance is the source (origin) based on its UUID and optionally filters them by a specific relation type (metaClassUUID).
+
+- **Parameters:**
+  - `instanceUUID` (string): The UUID of any type of instance.
+  - `[metaClassUUID=null]` (string|null): Optional UUID of the relation class type to filter by.
+- **Returns:**
+  - `Promise<RelationclassInstance[]>`: A promise resolving to an array of outgoing relation class instances. 
+  
+### `isConnected(instanceUUID: string): Promise <boolean>`
+
+Checks if any type of instance in the local client has both incoming and outgoing relations (i.e. is connected).
+
+- **Parameters:**
+  - `instanceUUID` (string): The UUID of any type of instance.
+- **Returns:**
+  - `Promise<boolean>`: A promise resolving to "true" if the instance is connected, or "false" otherwise.
+
+### `checkForVisualizationUpdate()`
+
+Triggers a visual representation update in the local client. Waits until the system is ready before publishing the update event.
+
+- **Returns:**
+  - `void`: No return value.
+
+### `checkForVisualizationUpdateByAttributeUUID(instanceUUID: string, metaAttributeUUID: string)`
+
+Triggers a visual representation update for a specific attribute instance. Looks up the attribute based on instance and meta attribute UUIDs, then waits until the system is ready before publishing the update event.
+
+- **Parameters:**
+  - `instanceUUID` (string): The UUID of any type of instance.
+  - `metaAttributeUUID` (string): The UUID of the meta attribute.
+- **Returns:**
+  - `void`: No return value.
+
 ### There will be many more Expressions which are not yet implemented. 
 
 ## Usage Examples
