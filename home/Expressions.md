@@ -128,6 +128,23 @@ Triggers a visual representation update for a specific attribute instance. Looks
 - **Returns:**
   - `void`: No return value.
 
+### `getFile(fileUUID: UUID): Promise<string>`
+
+**Description**  
+Retrieves the file content associated with the given UUID from the local client.
+
+**Parameters**  
+- `fileUUID` (`UUID`): The unique identifier of the file to retrieve.
+
+**Returns**  
+- `Promise<string>`: A promise that resolves to the file content as a string.`
+
+**Example Usage**
+```ts
+const fileContent = await expression.getFile("123e4567-e89b-12d3-a456-426614174000");
+console.log(fileContent); // Output: Contents of the file as a string
+```
+
 ### There will be many more Expressions which are not yet implemented. 
 
 ## Usage Examples
@@ -137,6 +154,7 @@ Triggers a visual representation update for a specific attribute instance. Looks
 In a VizRep, an expression can be used to set variables dynamically based on attribute values. Here’s an example:
 
 ```javascript
+/** @param {GraphicContext} gc */
 async function vizRep(gc) {
     let gltf = '...';
     let icon = '...';
@@ -158,6 +176,7 @@ async function vizRep(gc) {
 ```
 
 ```javascript
+/** @param {GraphicContext} gc */
 async function vizRep(gc) {
     let gltf = '...your gltf file string without line breaks ...';
     let map = '...your base64 string ...';
@@ -181,6 +200,19 @@ async function vizRep(gc) {
     );
 }
 
+```
+
+```javascript
+/** @param {GraphicContext} gc */
+async function vizRep(gc) {
+  await gc.setVariable('name', await gc.expression.attrvalByName('Name'), false);
+  await gc.setVariable('x_rel', 0, true);
+  await gc.setVariable('y_rel', 0, true);
+  await gc.setVariable('z_rel', 0.143, true);
+  await gc.graphic_text(await gc.getVariableValue('x_rel'), await gc.getVariableValue('y_rel'), await gc.getVariableValue('z_rel'), 0.2, 'black', await gc.getVariableValue('name'), 'x_rel', 'y_rel', 'z_rel');
+  let icon = await gc.expression.getFile('ddd0d1d6-38b1-4216-b72c-257cc6d13faf');
+  await gc.graphic_cube(1, 1, 0.1, 'black', icon)
+}
 ```
 
 ### Using an Expression in a Procedure
