@@ -2,7 +2,7 @@
 
 ## Overview
 
-The `ExpressionUtility` class in the `expression_utility.ts` file provides methods to retrieve and manipulate model information, e.g., the values of attribute instances based on their UUIDs or names. These expressions can be utilized in various components such as VizRep, Procedures, and Mechanisms.
+The `ExpressionUtility` class in the file `src/resources/services/expression-utility.ts` of the Modeling Client provides methods to retrieve and manipulate model information, e.g., the values of attribute instances based on their UUIDs or names. These expressions can be utilized in various components such as VizRep, Procedures, and Mechanisms.
 
 ## Available Expressions (in development)
 
@@ -24,17 +24,17 @@ Calls the value of the attribute instance in the local client based on the name 
 - **Returns:**
   - `Promise<string>`: A promise resolving to the value of the attribute instance.
 
-### `attrvalByInstanceUUID(instUUID: string, attrUUID: string): Promise<string>`
+### `attrvalByInst(attrUUID: string, instUUID: string): Promise<string | undefined>`
 
-Calls the value of the attribute instance in the local client based on the UUID of any type of instance and the meta attribute UUID. This can be used to get values of attribute_instances that are not necessary related to the currently open model.
+Calls the value of the attribute instance in the local client based on the UUID of the meta attribute and the UUID of any type of instance. This can be used to get values of attribute_instances that are not necessarily related to the currently open model.
 
 - **Parameters:**
-  - `instUUID` (string): The UUID of any type of instance.
   - `attrUUID` (string): The UUID of the meta attribute.
+  - `instUUID` (string): The UUID of any type of instance.
 - **Returns:**
-  - `Promise<string>`: A promise resolving to the value of the attribute instance.
+  - `Promise<string | undefined>`: A promise resolving to the value of the attribute instance, or `undefined` if the instance or attribute is not found.
 
-### `getAttrByInstanceUUID(instanceUUID: string, metaAttributeUUID: string): Promise<AttributeInstance>`
+### `getAttrByInstanceUUID(instanceUUID: string, metaAttributeUUID: string): Promise<AttributeInstance | undefined>`
 
 Retrieves the attribute instance in the local client based on the UUID of any type of instance and the meta attribute UUID.
 
@@ -42,7 +42,7 @@ Retrieves the attribute instance in the local client based on the UUID of any ty
   - `instanceUUID` (string): The UUID of any type of instance.
   - `metaAttributeUUID` (string): The UUID of the meta attribute.
 - **Returns:**
-  - `Promise<AttributeInstance>`: A promise resolving to the attribute instance.
+  - `Promise<AttributeInstance | undefined>`: A promise resolving to the attribute instance, or `undefined` if it is not found.
 
 ### `setAttrvalByInstanceUUID(instanceUUID: string, metaAttributeUUID: string, value: any)`
 
@@ -64,23 +64,23 @@ Retrieves all class (and relation class) instances in the local client based on 
 - **Returns:**
   - `Promise<ClassInstance[]>`: A promise resolving to an array of the class (and relation class) instances. 
 
-### `getSourceByRelInstanceUUID(relInstanceUUID: string): Promise<ClassInstance>`
+### `getSourceByRelInstanceUUID(relInstanceUUID: string): Promise<ClassInstance | undefined>`
 
 Retrieves the source (origin) class instance in the local client based on the UUID of the relation class instance. 
 
 - **Parameters:**
   - `relInstanceUUID` (string): The UUID of the relation class instance.
 - **Returns:**
-  - `Promise<ClassInstance>`: A promise resolving to the source class instance. 
+  - `Promise<ClassInstance | undefined>`: A promise resolving to the source class instance, or `undefined` if it is not found. 
 
-### `getDestinationByRelInstanceUUID(relInstanceUUID: string): Promise<ClassInstance>`
+### `getDestinationByRelInstanceUUID(relInstanceUUID: string): Promise<ClassInstance | undefined>`
 
 Retrieves the destination (target) class instance in the local client based on the UUID of the relation class instance. 
 
 - **Parameters:**
   - `relInstanceUUID` (string): The UUID of the relation class instance.
 - **Returns:**
-  - `Promise<ClassInstance>`: A promise resolving to the destination class instance. 
+  - `Promise<ClassInstance | undefined>`: A promise resolving to the destination class instance, or `undefined` if it is not found. 
 
 ### `getIncomingRelationsByInstanceUUID(instanceUUID: string, metaClassUUID: string | null = null): Promise <RelationclassInstance[]>`
 
@@ -128,21 +128,38 @@ Triggers a visual representation update for a specific attribute instance. Looks
 - **Returns:**
   - `void`: No return value.
 
-### `getFile(fileUUID: UUID): Promise<string>`
+### `getImageByUUID(fileUUID: UUID): Promise<string>`
 
 **Description**  
-Retrieves the file content associated with the given UUID from the local client.
+Retrieves an image file uploaded to the metamodel as a data URL, e.g., to use it as texture (`map`) or `icon` in a VizRep.
 
 **Parameters**  
 - `fileUUID` (`UUID`): The unique identifier of the file to retrieve.
 
 **Returns**  
-- `Promise<string>`: A promise that resolves to the file content as a string.`
+- `Promise<string>`: A promise that resolves to the file content as a data URL.
 
 **Example Usage**
 ```ts
-const fileContent = await expression.getFile("123e4567-e89b-12d3-a456-426614174000");
-console.log(fileContent); // Output: Contents of the file as a string
+const map = await gc.expression.getImageByUUID("123e4567-e89b-12d3-a456-426614174000");
+await gc.graphic_cube(1, 1, 0.1, 'black', map);
+```
+
+### `getGltfByUUID(fileUUID: UUID): Promise<ArrayBuffer>`
+
+**Description**  
+Retrieves a file uploaded to the metamodel as raw bytes, for the 3D model loaders, e.g., a glTF/GLB file for `gc.graphic_gltf` or an STL file for `gc.graphic_stl`.
+
+**Parameters**  
+- `fileUUID` (`UUID`): The unique identifier of the file to retrieve.
+
+**Returns**  
+- `Promise<ArrayBuffer>`: A promise that resolves to the file content as an `ArrayBuffer`.
+
+**Example Usage**
+```ts
+const gltf = await gc.expression.getGltfByUUID("123e4567-e89b-12d3-a456-426614174000");
+await gc.graphic_gltf(gltf);
 ```
 
 ### There will be many more Expressions which are not yet implemented. 
@@ -210,7 +227,7 @@ async function vizRep(gc) {
   await gc.setVariable('y_rel', 0, true);
   await gc.setVariable('z_rel', 0.143, true);
   await gc.graphic_text(await gc.getVariableValue('x_rel'), await gc.getVariableValue('y_rel'), await gc.getVariableValue('z_rel'), 0.2, 'black', await gc.getVariableValue('name'), 'x_rel', 'y_rel', 'z_rel');
-  let icon = await gc.expression.getFile('ddd0d1d6-38b1-4216-b72c-257cc6d13faf');
+  let icon = await gc.expression.getImageByUUID('ddd0d1d6-38b1-4216-b72c-257cc6d13faf');
   await gc.graphic_cube(1, 1, 0.1, 'black', icon)
 }
 ```
@@ -227,11 +244,11 @@ async function procedureFunction(expression) {
 
 ### Using an Expression in a Mechanism
 
-In Mechanisms, expressions work similarly to Procedures. You can call the `attrval` method to retrieve attribute values. Here’s an example:
+In Mechanisms, expressions work similarly to Procedures. A mechanism additionally receives the instance that triggered it as second argument. You can call, e.g., the `attrvalByInst` method to retrieve attribute values of that instance. Here’s an example:
 
 ```javascript
-async function mechanismFunction(expression) {
-    await expression.attrval('d6632c72-89fa-4210-9d01-18e911505608');
+async function mechanismFunction(expression, contextInstance) {
+    await expression.attrvalByInst('d6632c72-89fa-4210-9d01-18e911505608', contextInstance.uuid);
 }
 ```
 

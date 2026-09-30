@@ -31,7 +31,9 @@ With the `hardpatch` feature enabled, any sub-objects absent in the payload will
 
 ### Example:
 
-PATCH [https://localhost:8000//metamodel/sceneTypes/fd25ddf6-3f6b-4ec1-9095-34509820a40d?hardpatch=true](https://localhost:8000//metamodel/sceneTypes/fd25ddf6-3f6b-4ec1-9095-34509820a40d?hardpatch=true) 
+PATCH [http://localhost:8000/metamodel/sceneTypes/fd25ddf6-3f6b-4ec1-9095-34509820a40d?hardpatch=true](http://localhost:8000/metamodel/sceneTypes/fd25ddf6-3f6b-4ec1-9095-34509820a40d?hardpatch=true)
+
+The request must be authenticated, e.g., with an `Authorization: Bearer <token>` header (see [Authentication](https://github.com/MM-AR/mmar/wiki/Authentication)).
 
 payload: 
 ```json 

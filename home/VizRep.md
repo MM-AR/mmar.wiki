@@ -6,13 +6,15 @@
   * [Graphic Context](#graphic-context)
     + [Get Attribute Value](#get-attribute-value)
     + [Get Current Class Instance](#get-current-class-instance)
-    + [Get Current Port Instance](#get-current-port-instance)
+    + [Current Port Instance](#current-port-instance)
     + [Variables](#variables)
   * [3D Objects](#3d-objects)
     + [Cube:](#cube)
     + [Plane:](#plane)
     + [Sphere:](#sphere)
+    + [Cylinder:](#cylinder)
     + [GLTF:](#gltf)
+    + [STL:](#stl)
     + [Text:](#text)
     + [Line:](#line)
     + [Define the end and start object of a relation:](#define-the-end-and-start-object-of-a-relation-)
@@ -62,7 +64,10 @@ The ability to retrieve attribute values dynamically is facilitated by using Exp
 ```javascript
 attrvalByName(attrName: string)
 attrval(attrUUID: string)
+attrvalByInst(attrUUID: string, instUUID: string)
 ```
+
+`attrval` and `attrvalByName` read the attribute of the instance that is currently drawn. In the VizRep of a port, this is the port instance. `attrvalByInst` reads the attribute of any other instance, identified by its UUID.
 
 ```javascript
 async function vizRep(gc) {
@@ -82,7 +87,7 @@ async function vizRep(gc) {
 
 ### Get Current Class Instance
 
-The function get_current_class_instance_uuid() retrieves the universally unique identifier (UUID) of the currently active class instance. This function is called on the instanceUtility object (**gc.get_current_class_instance_uuid() is not supportet anymore**), and it returns the UUID of the class instance that is currently being actively used within the system.
+The function get_current_class_instance_uuid() retrieves the universally unique identifier (UUID) of the class (or relation class) instance that is currently drawn. This function is called on the instanceUtility object (**gc.get_current_class_instance_uuid() is not supported anymore**).
 
 ```javascript
 gc.instanceUtility.get_current_class_instance_uuid()
@@ -90,13 +95,9 @@ gc.instanceUtility.get_current_class_instance_uuid()
 
 ---
 
-### Get Current Port Instance
+### Current Port Instance
 
-The function gc.get_current_port_instance_uuid() retrieves the universally unique identifier (UUID) of the currently active port instance. This function is called on the instanceUtility object (**gc.get_current_port_instance_uuid() is not supportet anymore**), and it returns the UUID of the port instance that is currently being actively used within the system.
-
-```javascript
-gc.instanceUtility.get_current_port_instance_uuid()
-```
+There is no function to retrieve the UUID of the port instance that is currently drawn (**gc.get_current_port_instance_uuid() and gc.instanceUtility.get_current_port_instance_uuid() are not supported anymore**). To read the attributes of the port instance in the VizRep of a port, use `gc.expression.attrval(...)` or `gc.expression.attrvalByName(...)`, which refer to the port instance there.
 
 ---
 
@@ -138,13 +139,23 @@ The arguments are:
 - The result of an asynchronous call to the "expression.attrvalByName" method on the "gc" object (generater class on the client side), passing in a string "name" to get the value from (this must be the name of the meta attribute and not the attribute instance).
 - The boolean value "false" -\> this indicates whether the value shall be dynamically changeable or if it is a static set.
 
-For requesting the value with the getter methode you can call:
+For requesting the value with the getter method you can call:
 
 ```javascript
 async function vizRep(gc) {
 	await gc.getVariableValue('name')
 }
 ```
+
+To find out whether a variable was set as instance adaptable (the third argument of `setVariable`), you can call:
+
+```javascript
+async function vizRep(gc) {
+	await gc.getVariableInstance_adaptable('name')
+}
+```
+
+An instance adaptable variable (`true`) keeps the value that was changed for a specific instance, e.g., the position of a label that a user moved. The value given in the VizRep is only its initial value.
 
 ---
 
@@ -165,7 +176,7 @@ async graphic_cube(width: number, height: number, depth: number, color?: string,
 - `depth`: a number that represents the depth of the cube.
 - `color`: an optional string parameter that represents the color of the cube.
 - `map`: an optional string parameter that represents the texture/map applied to the cube.
-- `x_rel, y_rel, z_rel`: an optional nummer to set the offset of a cube in relation to the center of the visualization.
+- `x_rel, y_rel, z_rel`: an optional number to set the offset of a cube in relation to the center of the visualization.
 
 example:
 
@@ -198,7 +209,7 @@ async graphic_plane(width: number, height: number, color?: string, map?: string,
 - `height`: a number that represents the height of the plane.
 - `color`: an optional string parameter that represents the color of the plane.
 - `map`: an optional string parameter that represents the texture/map applied to the plane.
-- `x_rel, y_rel, z_rel`: an optional nummer to set the offset of a plane in relation to the center of the visualization.
+- `x_rel, y_rel, z_rel`: an optional number to set the offset of a plane in relation to the center of the visualization.
 
 
 example:
@@ -237,7 +248,7 @@ async graphic_sphere(radius: number, withSegments: number, heightSegments: numbe
 - `heightSegments`: a number that represents the number of vertical segments of the sphere.
 - `color`: an optional string parameter that represents the color of the sphere.
 - `map`: an optional string parameter that represents the texture/map applied to the sphere.
-- `x_rel, y_rel, z_rel`: an optional nummer to set the offset of a sphere in relation to the center of the visualization.
+- `x_rel, y_rel, z_rel`: an optional number to set the offset of a sphere in relation to the center of the visualization.
 
 example:
 
@@ -249,7 +260,40 @@ or when using relative positioning (z=1) and no map as texture:
 await gc.graphic_sphere(0.05, 10, 10, 'black', undefined, 0, 0, 1);
 ```
 
-There is always the possibility to combine the object cube, plane and sphere with a texture map. This texture map must be procured as base64 string. If the map-argument is not available, the object will have the color that is given in the color-attribute. If you define multiple graphical objects in one VizRep, they will be combined as one object. By default, the position of each independent object is (0,0,0). If you use the optional x_rel, y_rel, and z_rel parameters, you can choose to place objects relative to the origin (0,0,0) of the visualization.
+There is always the possibility to combine the object cube, plane, sphere and cylinder with a texture map. This texture map must be procured as a data URL, i.e., a base64 string (`'data:image/png;base64,...'`). Instead of pasting the base64 string into the VizRep, you can also upload the image as a file to the metamodel and load it with `await gc.expression.getImageByUUID('uuid of the file')` (see [Expressions](https://github.com/MM-AR/mmar/wiki/home/Expressions)). If the map-argument is not available, the object will have the color that is given in the color-attribute. If you define multiple graphical objects in one VizRep, they will be combined as one object. By default, the position of each independent object is (0,0,0). If you use the optional x_rel, y_rel, and z_rel parameters, you can choose to place objects relative to the origin (0,0,0) of the visualization.
+
+---
+
+### Cylinder:
+
+This method is used to create a cylinder graphic. By using different radii for the top and the bottom, it can also create cones and truncated cones.
+
+```javascript
+async graphic_cylinder(radiusTop: number, radiusBottom: number, height: number, radialSegments: number, heightSegments: number, color?: string, map?: string, x_rel?: number, y_rel?: number, z_rel?: number, openEnded?: boolean, thetaStart?: number, thetaLength?: number) {}
+```
+
+**Parameters**
+
+- `radiusTop`: a number that represents the radius of the top of the cylinder.
+- `radiusBottom`: a number that represents the radius of the bottom of the cylinder. Use `0` for a cone.
+- `height`: a number that represents the height of the cylinder (along the y-axis).
+- `radialSegments`: a number that represents the number of segments around the circumference of the cylinder.
+- `heightSegments`: a number that represents the number of segments along the height of the cylinder.
+- `color`: an optional string parameter that represents the color of the cylinder.
+- `map`: an optional string parameter that represents the texture/map applied to the cylinder.
+- `x_rel, y_rel, z_rel`: an optional number to set the offset of a cylinder in relation to the center of the visualization.
+- `openEnded`: an optional boolean. If `true`, the ends of the cylinder are open. Default is `false`.
+- `thetaStart`, `thetaLength`: optional numbers (in radians) to draw only a sector of the cylinder. Defaults are `0` and `2 * Math.PI`, i.e., a full cylinder.
+
+example:
+
+```javascript
+await gc.graphic_cylinder(0.05, 0.05, 0.3, 16, 1, 'grey');
+```
+or a cone that is positioned at y=0.5:
+```javascript
+await gc.graphic_cylinder(0, 0.1, 0.2, 16, 1, 'red', undefined, 0, 0.5, 0);
+```
 
 ---
 
@@ -257,17 +301,20 @@ There is always the possibility to combine the object cube, plane and sphere wit
 
 This method is used to create a predefined 3D object by using a gltf file. If you are not familiar with the gltf file format, have a look at the [Link](https://www.khronos.org/gltf/).
 
-For using a gltf file, create your own gltf, e.g., with the [THREE.JS-Editor](https://www.overleaf.com/project/612ce50e470411e29e7a3224#https%3A//threejs.org/editor/). Make sure that all objects you want to import in the VizRep are on the first level of the scene, e.g., are direct children of the scene. All meshes in the scene should be assigned the material "meshPhongMaterial". If this is not the case, all materials are converted during import. This can lead to changes in appearence, e.g., in color. The scene should then be exported as a .gltf object and the file should be opened in an editor and have all line breaks removed, resulting in a single line string. (You can use the online tool [LingoJam](https://lingojam.com/TexttoOneLine)) This string can then be passed as an argument to the gc function "gc.graphic_gltf(string)" in the VizRep, which will add the objects to the graphic context and merge them with any other objects defined in the VizRep. It is important to note that adding images and textures directly to the .gltf file will increase the file size and slow down the gltf loader. Additionally, ensure that all geometries in the scene are of the type 'MeshBufferGeometry' to avoid positioning issues.
+For using a gltf file, create your own gltf, e.g., with the [THREE.JS-Editor](https://threejs.org/editor/). Make sure that all objects you want to import in the VizRep are on the first level of the scene, e.g., are direct children of the scene. All materials are converted to "MeshPhongMaterial" during import. This can lead to changes in appearance, e.g., in color, if you use other materials. The scene should then be exported as a .gltf object and the file should be opened in an editor and have all line breaks removed, resulting in a single line string. (You can use the online tool [LingoJam](https://lingojam.com/TexttoOneLine)) This string can then be passed as an argument to the gc function "gc.graphic_gltf(string)" in the VizRep, which will add the objects to the graphic context and merge them with any other objects defined in the VizRep. It is important to note that adding images and textures directly to the .gltf file will increase the file size and slow down the gltf loader. Additionally, ensure that all geometries in the scene are of the type 'MeshBufferGeometry' to avoid positioning issues.
+
+Instead of pasting the string into the VizRep, you can also upload the .gltf or binary .glb file as a file to the metamodel and load it with `await gc.expression.getGltfByUUID('uuid of the file')` (see [Expressions](https://github.com/MM-AR/mmar/wiki/home/Expressions)). This keeps the VizRep short and also works for binary .glb files.
 
 ```javascript
-async graphic_gltf(objectString: string, x_rel?: number, y_rel?: number, z_rel?: number) {}
+async graphic_gltf(objectString: string | ArrayBuffer, x_rel?: number, y_rel?: number, z_rel?: number, scale?: number[]) {}
 ```
 **Parameters**
 
-- `objectString`: a string of a GLTF file, without line breaks. This is basically a JSON.
-- `x_rel, y_rel, z_rel`: an optional nummer to set the offset of a 3D object in relation to the center of the visualization.
+- `objectString`: a string of a GLTF file, without line breaks (this is basically a JSON), or the content of a .gltf/.glb file as `ArrayBuffer`, e.g., from `gc.expression.getGltfByUUID(...)`.
+- `x_rel, y_rel, z_rel`: an optional number to set the offset of a 3D object in relation to the center of the visualization.
+- `scale`: an optional array of three numbers `[x, y, z]` that scales the 3D object. It is multiplied with the scale that is already defined in the GLTF file.
 
-The `graphic_gltf` method is an asynchronous method that takes an argument, objectString, which is a string representation of a GLTF object, as well as optional positioning parameters. Inside the method, a new GLTFLoader is defined, which is used to parse the objectString and convert it into a set of three.js objects. The parsed objects are then added to the gc.object3D and the findType method is called to find the objects of type 'Mesh' and add them to the object3D. The method doesn't return any value.
+The `graphic_gltf` method is an asynchronous method that parses the GLTF with the three.js GLTFLoader and adds all objects of type 'Mesh' and 'SkinnedMesh' to the visual representation. The method returns an array of the created meshes, which can be passed on, e.g., to `gc.graphic_button` or `gc.rel_to_object`.
 
 example:
 
@@ -285,6 +332,40 @@ async function vizRep(gc) {
     // Draw the GLTF object using the specified gltf variable
     await gc.graphic_gltf(gltf, 2, 0, 0);
     }
+```
+or when loading an uploaded .glb file and scaling it to half its size:
+```javascript
+async function vizRep(gc) {
+    let gltf = await gc.expression.getGltfByUUID('uuid of the uploaded file');
+    await gc.graphic_gltf(gltf, 0, 0, 0, [0.5, 0.5, 0.5]);
+}
+```
+
+---
+
+### STL:
+
+This method is used to create a 3D object from an STL file, e.g., a CAD part. The STL file must be uploaded as a file to the metamodel and loaded with `gc.expression.getGltfByUUID(...)`, which returns the raw file content.
+
+```javascript
+async graphic_stl(buffer: ArrayBuffer, scale?: number[], x_rel?: number, y_rel?: number, z_rel?: number, color?: string) {}
+```
+**Parameters**
+
+- `buffer`: the content of an STL file (binary or ASCII) as `ArrayBuffer`.
+- `scale`: an optional array of three numbers `[x, y, z]` that scales the 3D object. STL files are often modeled in millimeters, so e.g. `[0.001, 0.001, 0.001]` converts them to meters. Default is `[1, 1, 1]`.
+- `x_rel, y_rel, z_rel`: an optional number to set the offset of the 3D object in relation to the center of the visualization.
+- `color`: an optional string that represents the color of the object. Default is light grey (`#b0b0b0`).
+
+Note the order of the parameters: unlike the other methods, `scale` comes before the position and `color` comes last.
+
+example:
+
+```javascript
+async function vizRep(gc) {
+    let stl = await gc.expression.getGltfByUUID('uuid of the uploaded file');
+    await gc.graphic_stl(stl, [0.001, 0.001, 0.001], 0, 0, 0, 'orange');
+}
 ```
 
 ---
@@ -323,6 +404,10 @@ await gc.graphic_text(await gc.getVariableValue('x_rel'), await gc.getVariableVa
 ### Line:
 
 This method is used to create a line for a relation with specific color, width, and whether it should be dashed or not.
+
+```javascript
+async rel_graphic_line(color: string, line_width: number, dashed: boolean, dash_scale: number, dash_size: number, gap_size: number) {}
+```
 
 **Parameters**
 
@@ -394,7 +479,7 @@ The function also defines the labels of the relation using the `rel_graphic_text
 
 ```javascript
 //other example
-async fuction vizRep(gc) {
+async function vizRep(gc) {
     let map = 'your base64 string for the end object map, e.g., an arrow';
     let icon = 'your base64 string for the icon';
     await gc.rel_graphic_line('black', 0.002, false, 0, 0, 0);
@@ -419,7 +504,6 @@ async function vizRep(gc) {
     await gc.setVariable('x_rel', 0, true);
     await gc.setVariable('y_rel', -0.6, true);
     await gc.setVariable('z_rel', 0.3, true);
-    await gc.graphic_gltf(gltf);
     await gc.graphic_text(
         await gc.getVariableValue('x_rel'), 
         await gc.getVariableValue('y_rel'), 
@@ -447,7 +531,7 @@ Whether a class has ports, is not defined in the vizRep. This is defined by the 
 
 ### Define the icon for the client menu:
 
-You can define an icon for the menu entry in the client. If you want to use the same icon as is used as map, just add the variable ’let icon = map’. You can also pass another bas64 image as icon if you prefer:
+You can define an icon for the menu entry in the client. If you want to use the same icon as is used as map, just add the variable `let icon = map`. You can also pass another base64 image as icon if you prefer, or load an image that was uploaded as a file to the metamodel:
 
 ```javascript
 let map = 'data:image/svg+xml;base64,PHN2...';
@@ -455,7 +539,12 @@ let icon = map;
 
 or 
 let icon = 'your base64 string';
+
+or
+let icon = await gc.expression.getImageByUUID('uuid of the uploaded file');
 ```
+
+The clients read the icon from the VizRep code without running it. Therefore, the strings must be written in single quotes (`'...'`), and the variables must be named exactly `icon` and `map`. If no `icon` is defined, the last base64 string assigned to `map` is used. The object lists of the Metamodeling Client show a placeholder for icons loaded with `getImageByUUID`.
 
 ---
 
@@ -484,6 +573,8 @@ async function vizRep(gc) {
 ```
 
 In this example, a button is created using a red cube with specific dimensions. When the button is clicked, it will execute the provided expression, which logs a message to the console along with the UUID of the instance associated with the button.
+
+Buttons can only be clicked in the simulation mode of the Modeling Client (menu `Simulation` → `Enter Simulation Mode`). `graphic_button` returns the object(s) passed to it.
 
 A button action (simulation function) should be defined in a predefined way. The function should be an async function that takes two parameters: expression and instance. The expression parameter is the expression singleton class that is passed to the function. This means that you can use predefined MM-AR expressions by calling expression.yourexpression(...). 
 The instance parameter is the instance of the object that the button is associated with. Inside the function, you can define any actions or logic you want, including calling other functions or methods of the expression class.
@@ -723,20 +814,20 @@ rel_from_object(object) & rel_to_object(object)
 
 - object: a 3D object that represents the starting or ending point of the relation line.
 
-graphic_cube(width: number, height: number, depth: number, color?: string, map?: string)
+graphic_cube(width: number, height: number, depth: number, color?: string, map?: string, x_rel?: number, y_rel?: number, z_rel?: number)
 
 - width: a number value representing the width of the cube in the 3D scene.
 - height: a number value representing the height of the cube in the 3D scene.
 - depth: a number value representing the depth of the cube in the 3D scene.
 - color: a string value representing the color of the cube, it could be a named color, a hex color code or a rgb color code.
-- map: the url of an image that should be mapped on the cube.
+- map: an image as data URL (base64 string) that should be mapped on the cube.
 
-graphic_plane(width: number, height: number, color?: string, map?: string)
+graphic_plane(width: number, height: number, color?: string, map?: string, x_rel?: number, y_rel?: number, z_rel?: number)
 
 - width: a number value representing the width of the plane in the 3D scene.
 - height: a number value representing the height of the plane in the 3D scene.
 - color: a string value representing the color of the plane, it could be a named color, a hex color code or a rgb color code.
-- map: the url of an image that should be mapped on the plane.
+- map: an image as data URL (base64 string) that should be mapped on the plane.
 
 ### Port
 
