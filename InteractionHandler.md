@@ -14,7 +14,7 @@ The current mode is held by the `GlobalStateObject`. The user switches it with t
 | 1 | `ViewMode` | only moves the camera. A click on an object switches to `SelectionMode`. |
 | 2 | `DrawingMode` | creates an instance of the class selected in the palette at the clicked position, including its ports and attributes. |
 | 3 | `DrawingModeRelationClass` | draws a relation: the first click on an object starts it, clicks on empty space add bendpoints, and a click on a second object finishes it. A right click cancels it. |
-| 4 | `SimulationMode` | runs the simulation function of the clicked button (see [VizRep](https://github.com/MM-AR/mmar/wiki/home/VizRep#button)). |
+| 4 | `SimulationMode` | runs the simulation function of the clicked button (see [VizRep](https://github.com/MM-AR/mmar/wiki/VizRep#button)). |
 
 Entering a mode always clears the current selection. A right click generally returns to `ViewMode`.
 
@@ -232,4 +232,4 @@ sequenceDiagram
     end
 ```
 
-The simulation function of the button receives the expression utility and the instance the button belongs to (see [Expressions](https://github.com/MM-AR/mmar/wiki/home/Expressions)).
+The simulation function of the button receives the expression utility and the instance the button belongs to (see [Expressions](https://github.com/MM-AR/mmar/wiki/Expressions)).

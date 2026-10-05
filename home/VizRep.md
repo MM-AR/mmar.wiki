@@ -59,7 +59,7 @@ The VizRep takes an argument called gc (GraphicContext). This is a class in the 
 
 ### Get Attribute Value
 
-The ability to retrieve attribute values dynamically is facilitated by using Expressions (See [Expressions](https://github.com/MM-AR/mmar/wiki/home/Expressions)). For example, you can pass the universally unique identifier (UUID) or the name of the desired attribute to the "gc" object. This enables the retrieval of the attribute instance, as assigned to the specified class instance, from the given meta-attribute. The function, which returns a string value, can be represented as follows:
+The ability to retrieve attribute values dynamically is facilitated by using Expressions (See [Expressions](https://github.com/MM-AR/mmar/wiki/Expressions)). For example, you can pass the universally unique identifier (UUID) or the name of the desired attribute to the "gc" object. This enables the retrieval of the attribute instance, as assigned to the specified class instance, from the given meta-attribute. The function, which returns a string value, can be represented as follows:
 
 ```javascript
 attrvalByName(attrName: string)
@@ -260,7 +260,7 @@ or when using relative positioning (z=1) and no map as texture:
 await gc.graphic_sphere(0.05, 10, 10, 'black', undefined, 0, 0, 1);
 ```
 
-There is always the possibility to combine the object cube, plane, sphere and cylinder with a texture map. This texture map must be procured as a data URL, i.e., a base64 string (`'data:image/png;base64,...'`). Instead of pasting the base64 string into the VizRep, you can also upload the image as a file to the metamodel and load it with `await gc.expression.getImageByUUID('uuid of the file')` (see [Expressions](https://github.com/MM-AR/mmar/wiki/home/Expressions)). If the map-argument is not available, the object will have the color that is given in the color-attribute. If you define multiple graphical objects in one VizRep, they will be combined as one object. By default, the position of each independent object is (0,0,0). If you use the optional x_rel, y_rel, and z_rel parameters, you can choose to place objects relative to the origin (0,0,0) of the visualization.
+There is always the possibility to combine the object cube, plane, sphere and cylinder with a texture map. This texture map must be procured as a data URL, i.e., a base64 string (`'data:image/png;base64,...'`). Instead of pasting the base64 string into the VizRep, you can also upload the image as a file to the metamodel and load it with `await gc.expression.getImageByUUID('uuid of the file')` (see [Expressions](https://github.com/MM-AR/mmar/wiki/Expressions)). If the map-argument is not available, the object will have the color that is given in the color-attribute. If you define multiple graphical objects in one VizRep, they will be combined as one object. By default, the position of each independent object is (0,0,0). If you use the optional x_rel, y_rel, and z_rel parameters, you can choose to place objects relative to the origin (0,0,0) of the visualization.
 
 ---
 
@@ -303,7 +303,7 @@ This method is used to create a predefined 3D object by using a gltf file. If yo
 
 For using a gltf file, create your own gltf, e.g., with the [THREE.JS-Editor](https://threejs.org/editor/). Make sure that all objects you want to import in the VizRep are on the first level of the scene, e.g., are direct children of the scene. All materials are converted to "MeshPhongMaterial" during import. This can lead to changes in appearance, e.g., in color, if you use other materials. The scene should then be exported as a .gltf object and the file should be opened in an editor and have all line breaks removed, resulting in a single line string. (You can use the online tool [LingoJam](https://lingojam.com/TexttoOneLine)) This string can then be passed as an argument to the gc function "gc.graphic_gltf(string)" in the VizRep, which will add the objects to the graphic context and merge them with any other objects defined in the VizRep. It is important to note that adding images and textures directly to the .gltf file will increase the file size and slow down the gltf loader. Additionally, ensure that all geometries in the scene are of the type 'MeshBufferGeometry' to avoid positioning issues.
 
-Instead of pasting the string into the VizRep, you can also upload the .gltf or binary .glb file as a file to the metamodel and load it with `await gc.expression.getGltfByUUID('uuid of the file')` (see [Expressions](https://github.com/MM-AR/mmar/wiki/home/Expressions)). This keeps the VizRep short and also works for binary .glb files.
+Instead of pasting the string into the VizRep, you can also upload the .gltf or binary .glb file as a file to the metamodel and load it with `await gc.expression.getGltfByUUID('uuid of the file')` (see [Expressions](https://github.com/MM-AR/mmar/wiki/Expressions)). This keeps the VizRep short and also works for binary .glb files.
 
 ```javascript
 async graphic_gltf(objectString: string | ArrayBuffer, x_rel?: number, y_rel?: number, z_rel?: number, scale?: number[]) {}
